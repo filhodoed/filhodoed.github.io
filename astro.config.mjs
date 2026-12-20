@@ -6,7 +6,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://filhodoed.github.io',
+	site: 'https://filhodoed.redcircuit.com.br',
 	integrations: [mdx(), sitemap()],
 	// A home é a lista de artigos; /blog continua válido para links antigos.
 	redirects: { '/blog': '/' },

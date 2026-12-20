@@ -1,11 +1,32 @@
-// Ambiente de dev na Cloudflare (Worker só com arquivos estáticos).
-// Produção continua no GitHub Pages; ver .github/workflows/deploy-dev.yml.
+// Worker só com arquivos estáticos. Deploy pelo Workers Builds (Git da Cloudflare):
+// main → produção (deploy: `npx wrangler deploy`), dev → homologação (`npx wrangler deploy --env dev`).
 {
-	"name": "filhodoed-github-io-dev",
+	"name": "filhodoed-github-io",
 	"account_id": "43cb932aa21ec0529c18bae39622b29a",
 	"compatibility_date": "2026-12-16",
-	"workers_dev": true,
+	"workers_dev": false,
 	"assets": {
 		"directory": "./dist"
+	},
+	"routes": [
+		{
+			"pattern": "filhodoed.redcircuit.com.br",
+			"custom_domain": true
+		}
+	],
+	"env": {
+		// Protegido por Cloudflare Access: o app do Access precisa existir ANTES do
+		// primeiro deploy, para o hostname nunca ficar público.
+		// Ambientes nomeados não herdam routes: repetidos aqui.
+		"dev": {
+			"name": "filhodoed-github-io-dev",
+			"workers_dev": false,
+			"routes": [
+				{
+					"pattern": "dev.filhodoed.redcircuit.com.br",
+					"custom_domain": true
+				}
+			]
+		}
 	}
 }
