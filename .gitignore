@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # contexto de IA local (contém caminhos pessoais)
 CLAUDE.md
+
+# wrangler local state
+.wrangler/
