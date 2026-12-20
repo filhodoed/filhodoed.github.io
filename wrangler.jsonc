@@ -1,0 +1,11 @@
+// Ambiente de dev na Cloudflare (Worker só com arquivos estáticos).
+// Produção continua no GitHub Pages; ver .github/workflows/deploy-dev.yml.
+{
+	"name": "filhodoed-github-io-dev",
+	"account_id": "43cb932aa21ec0529c18bae39622b29a",
+	"compatibility_date": "2026-12-16",
+	"workers_dev": true,
+	"assets": {
+		"directory": "./dist"
+	}
+}
