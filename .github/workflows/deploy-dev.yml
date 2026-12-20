@@ -28,7 +28,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       # Dev não deve ser indexado: só produção (GitHub Pages) aparece em buscadores.
-      - run: printf '/*\n  X-Robots-Tag: noindex\n' > dist/_headers
+      - run: |
+          printf '/*\n  X-Robots-Tag: noindex\n' > dist/_headers
       - name: Deploy do Worker
         run: npx --yes wrangler@4 deploy
         env:
