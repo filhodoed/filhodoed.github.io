@@ -8,23 +8,24 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
 	site: 'https://filhodoed.github.io',
 	integrations: [mdx(), sitemap()],
+	// A home é a lista de artigos; /blog continua válido para links antigos.
+	redirects: { '/blog': '/' },
+	markdown: {
+		// Tema duplo: global.css troca as variáveis do Shiki conforme prefers-color-scheme.
+		shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
+	},
 	fonts: [
 		{
+			// Mesma Geist do resume-v2 (SIL OFL 1.1, ver src/assets/fonts/LICENSE.txt).
 			provider: fontProviders.local(),
-			name: 'Atkinson',
-			cssVariable: '--font-atkinson',
-			fallbacks: ['sans-serif'],
+			name: 'Geist',
+			cssVariable: '--font-geist',
+			fallbacks: ['Helvetica Neue', 'sans-serif'],
 			options: {
 				variants: [
 					{
-						src: ['./src/assets/fonts/atkinson-regular.woff'],
-						weight: 400,
-						style: 'normal',
-						display: 'swap',
-					},
-					{
-						src: ['./src/assets/fonts/atkinson-bold.woff'],
-						weight: 700,
+						src: ['./src/assets/fonts/geist-latin.woff2'],
+						weight: '100 900',
 						style: 'normal',
 						display: 'swap',
 					},
