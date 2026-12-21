@@ -1,19 +1,22 @@
 ---
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { mediaPath, type BlogPost } from '../lib/blog';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: BlogPost;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { slug, title, description, publishedOn, updatedOn, coverMediaId } = Astro.props.post;
+const cover = coverMediaId && mediaPath(slug, coverMediaId);
 ---
 
+<!doctype html>
 <html lang="pt-BR">
 	<head>
-		<BaseHead title={title} description={description} image={heroImage} />
+		<BaseHead title={title} description={description} image={cover} />
 		<style>
 			.meta {
 				margin-bottom: 1rem;
@@ -44,19 +47,19 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			<article>
 				<header>
 					<p class="meta">
-						<FormattedDate date={pubDate} />
-						{updatedDate && (
+						<FormattedDate date={publishedOn} />
+						{updatedOn && (
 							<>
 								{' · atualizado em '}
-								<FormattedDate date={updatedDate} />
+								<FormattedDate date={updatedOn} />
 							</>
 						)}
 					</p>
 					<h1>{title}</h1>
 					<p class="description">{description}</p>
-					{heroImage && (
+					{cover && (
 						<div class="hero-image">
-							<Image width={1200} src={heroImage} alt="" loading="eager" />
+							<img src={cover} alt="" />
 						</div>
 					)}
 				</header>

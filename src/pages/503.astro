@@ -1,0 +1,26 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+Astro.response.status = 503;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Retry-After', '60');
+---
+
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<BaseHead title="Blog indisponível" description="Não foi possível carregar o conteúdo agora. Tente de novo em alguns minutos." />
+		<meta name="robots" content="noindex" />
+	</head>
+	<body>
+		<Header />
+		<main id="conteudo">
+			<h1>Blog indisponível</h1>
+			<p>Não foi possível carregar o conteúdo agora. Tente de novo em alguns minutos.</p>
+			<p><a href="/">Ver todos os artigos</a></p>
+		</main>
+		<Footer />
+	</body>
+</html>

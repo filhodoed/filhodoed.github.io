@@ -1,15 +1,13 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { env } from 'cloudflare:workers';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { listPosts, mediaPath } from '../lib/blog';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await listPosts(env.BLOG_KV);
 ---
 
 <!doctype html>
@@ -98,15 +96,22 @@ const posts = (await getCollection('blog')).sort(
 		<main id="conteudo">
 			<h1>Artigos</h1>
 			<p class="lede">{SITE_DESCRIPTION}</p>
+			{posts.length === 0 && <p>Nenhum artigo publicado ainda.</p>}
 			<ol class="prose">
-				{posts.map((post) => (
+				{posts.map((post, position) => (
 					<li>
-						<a href={`/blog/${post.id}/`}>
-							{post.data.heroImage && <Image width={1200} src={post.data.heroImage} alt="" />}
+						<a href={`/blog/${post.slug}/`}>
+							{post.coverMediaId && (
+								<img
+									src={mediaPath(post.slug, post.coverMediaId)}
+									alt=""
+									loading={position === 0 ? 'eager' : 'lazy'}
+								/>
+							)}
 							<div class="text">
-								<FormattedDate date={post.data.pubDate} />
-								<h2>{post.data.title}</h2>
-								<p>{post.data.description}</p>
+								<FormattedDate date={post.publishedOn} />
+								<h2>{post.title}</h2>
+								<p>{post.description}</p>
 							</div>
 						</a>
 					</li>
