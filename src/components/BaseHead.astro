@@ -20,6 +20,15 @@ const { title, description, image } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<!-- Inline no head: aplica o tema salvo antes da primeira pintura, sem piscar. -->
+<script is:inline>
+	try {
+		const theme = localStorage.getItem('theme');
+		if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+	} catch {
+		// Armazenamento bloqueado pelo navegador: segue o tema do sistema.
+	}
+</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="sitemap" href="/sitemap-index.xml" />

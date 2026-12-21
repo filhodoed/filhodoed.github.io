@@ -6,38 +6,33 @@
 :root {
 	color-scheme: light dark;
 	--font: var(--font-geist);
-	--color-paper: #f7f7f5;
-	--color-surface: #ffffff;
-	--color-raised: #ececea;
-	--color-ink: #17191c;
-	--color-muted: #474b53;
-	--color-subtle: #5c616a;
-	--color-line: #dcdde0;
-	--color-accent: #a8520f;
-	--color-focus: #a8520f;
+	--color-paper: light-dark(#f7f7f5, #101113);
+	--color-surface: light-dark(#ffffff, #17191c);
+	--color-raised: light-dark(#ececea, #202328);
+	--color-ink: light-dark(#17191c, #eeeff1);
+	--color-muted: light-dark(#474b53, #acafb7);
+	--color-subtle: light-dark(#5c616a, #969ba5);
+	--color-line: light-dark(#dcdde0, #30343b);
+	--color-accent: light-dark(#a8520f, #f5a15d);
+	--color-focus: light-dark(#a8520f, #f5a15d);
 	--radius-small: 0.5rem;
 	--radius-large: 1.25rem;
 	--dur-hover: 180ms;
 	--measure: 44rem;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--color-paper: #101113;
-		--color-surface: #17191c;
-		--color-raised: #202328;
-		--color-ink: #eeeff1;
-		--color-muted: #acafb7;
-		--color-subtle: #969ba5;
-		--color-line: #30343b;
-		--color-accent: #f5a15d;
-		--color-focus: #f5a15d;
-	}
-	.astro-code,
-	.astro-code span {
-		color: var(--shiki-dark) !important;
-		background-color: var(--shiki-dark-bg) !important;
-	}
+/* Escolha feita no botão do cabeçalho; sem ela, vale o tema do sistema. */
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+.astro-code,
+.astro-code span {
+	color: light-dark(var(--shiki-light), var(--shiki-dark));
+	background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
 }
 
 *,
@@ -174,6 +169,7 @@ pre > code {
 
 table {
 	width: 100%;
+	margin-bottom: 1.75rem;
 	border-collapse: collapse;
 	font-size: 0.9375rem;
 }
@@ -185,6 +181,13 @@ td {
 }
 th {
 	color: var(--color-ink);
+}
+/* Tabela larga rola dentro dela mesma; a página não. */
+@media (max-width: 40rem) {
+	table {
+		display: block;
+		overflow-x: auto;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
