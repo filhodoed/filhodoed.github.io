@@ -11,5 +11,6 @@ const { date } = Astro.props;
 		year: 'numeric',
 		month: 'short',
 		day: 'numeric',
+		timeZone: 'UTC', // pubDate sem hora é meia-noite UTC; no fuso local viraria o dia anterior
 	})}
 </time>
