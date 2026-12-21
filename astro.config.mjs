@@ -11,8 +11,8 @@ export default defineConfig({
 	// A home é a lista de artigos; /blog continua válido para links antigos.
 	redirects: { '/blog': '/' },
 	markdown: {
-		// Tema duplo: global.css troca as variáveis do Shiki conforme prefers-color-scheme.
-		shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
+		// Tema duplo: global.css troca as variáveis do Shiki conforme o tema ativo.
+		shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
 	},
 	fonts: [
 		{

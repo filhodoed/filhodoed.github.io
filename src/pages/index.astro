@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
@@ -16,6 +17,25 @@ const posts = (await getCollection('blog')).sort(
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
+			body {
+				overflow-x: clip;
+			}
+			main {
+				position: relative;
+			}
+			/* Malha de pontos atrás do título, a mesma linguagem das capas. */
+			main::before {
+				content: '';
+				position: absolute;
+				z-index: -1;
+				top: 0;
+				left: 50%;
+				width: 100vw;
+				height: 22rem;
+				transform: translateX(-50%);
+				background: radial-gradient(circle, var(--color-line) 1.5px, transparent 1.5px) center top / 1.5rem 1.5rem;
+				mask-image: linear-gradient(#000, transparent);
+			}
 			h1 {
 				margin-bottom: 0.4rem;
 			}
@@ -29,14 +49,30 @@ const posts = (await getCollection('blog')).sort(
 				padding: 0;
 			}
 			li + li {
-				border-top: 1px solid var(--color-line);
+				margin-top: 2rem;
 			}
 			a {
-				display: grid;
-				gap: 0.35rem;
-				padding: 1.5rem 0;
+				display: block;
+				overflow: hidden;
+				background: var(--color-surface);
+				border: 1px solid var(--color-line);
+				border-radius: var(--radius-large);
+				transition: border-color var(--dur-hover) ease-out;
 				color: inherit;
 				text-decoration: none;
+			}
+			a:hover {
+				border-color: var(--color-accent);
+			}
+			img {
+				display: block;
+				width: 100%;
+				border-radius: 0;
+			}
+			.text {
+				display: grid;
+				gap: 0.35rem;
+				padding: 1.5rem;
 			}
 			a :global(time) {
 				color: var(--color-subtle);
@@ -66,9 +102,12 @@ const posts = (await getCollection('blog')).sort(
 				{posts.map((post) => (
 					<li>
 						<a href={`/blog/${post.id}/`}>
-							<FormattedDate date={post.data.pubDate} />
-							<h2>{post.data.title}</h2>
-							<p>{post.data.description}</p>
+							{post.data.heroImage && <Image width={1200} src={post.data.heroImage} alt="" />}
+							<div class="text">
+								<FormattedDate date={post.data.pubDate} />
+								<h2>{post.data.title}</h2>
+								<p>{post.data.description}</p>
+							</div>
 						</a>
 					</li>
 				))}

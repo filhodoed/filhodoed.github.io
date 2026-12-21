@@ -21,9 +21,29 @@ import HeaderLink from './HeaderLink.astro';
 					></path>
 				</svg>
 			</a>
+			<button id="theme-toggle" class="icon" type="button" aria-label="Alternar entre tema claro e escuro" title="Alternar tema">
+				<svg viewBox="0 0 16 16" aria-hidden="true" width="20" height="20">
+					<circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+					<path fill="currentColor" d="M8 1.25a6.75 6.75 0 0 1 0 13.5z"></path>
+				</svg>
+			</button>
 		</div>
 	</nav>
 </header>
+<script>
+	const root = document.documentElement;
+	document.getElementById('theme-toggle')?.addEventListener('click', () => {
+		const current =
+			root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+		const next = current === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		try {
+			localStorage.setItem('theme', next);
+		} catch {
+			// Armazenamento bloqueado: a escolha vale só nesta página.
+		}
+	});
+</script>
 <style>
 	header {
 		border-bottom: 1px solid var(--color-line);
@@ -74,8 +94,34 @@ import HeaderLink from './HeaderLink.astro';
 		text-decoration: underline 2px var(--color-accent);
 		text-underline-offset: 0.45em;
 	}
-	.icon {
+	.links .icon {
 		min-width: 2.75rem;
 		justify-content: center;
+		padding: 0;
+	}
+	button {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--color-subtle);
+		background: none;
+		border: 0;
+		border-radius: var(--radius-small);
+		cursor: pointer;
+	}
+	button:hover {
+		color: var(--color-ink);
+	}
+	@media (max-width: 30rem) {
+		nav {
+			flex-wrap: wrap;
+			gap: 0 0.5rem;
+		}
+		.links {
+			gap: 0;
+		}
+		.links :global(a) {
+			padding: 0 0.4rem;
+		}
 	}
 </style>

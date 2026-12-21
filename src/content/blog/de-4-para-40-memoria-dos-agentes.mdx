@@ -2,7 +2,10 @@
 title: 'De 4 para 40: o que aprendi trocando o modelo de embedding da memória dos meus agentes'
 description: 'Troquei o nomic-embed-text pelo embeddinggemma na memória semântica do meu Claude Code. A busca passou a acertar três vezes mais, mas o maior ganho veio de outro lugar.'
 pubDate: '2026-12-20'
+heroImage: '../../assets/covers/de-4-para-40.png'
 ---
+
+import BarChart from '../../components/BarChart.astro';
 
 Trabalho todo dia com o Claude Code, em vários projetos. Para não precisar explicar a mesma decisão toda semana, montei uma memória para os agentes. Ao fim de cada sessão, as decisões, os aprendizados e as pendências viram registros. Esses registros passam por consolidação e curadoria e entram num banco vetorial local, um por projeto, com embeddings gerados pelo Ollama na própria máquina. A cada mensagem que eu mando, um hook busca nesse banco o que tem a ver com a pergunta e entrega ao assistente antes da resposta.
 
@@ -16,7 +19,33 @@ Com a configuração da época, a memória certa chegava ao assistente em 30% da
 
 ## Quatro modelos e uma busca por palavras
 
-Rodei as mesmas 40 perguntas contra quatro modelos locais, todos via Ollama, e contra o BM25. A tabela mostra a chance de a memória certa estar entre os cinco primeiros resultados e o MRR, que vai de 0 a 1 e sobe quando ela aparece mais perto do topo.
+Rodei as mesmas 40 perguntas contra quatro modelos locais, todos via Ollama, e contra o BM25. O gráfico mostra a chance de a memória certa estar entre os cinco primeiros resultados. A tabela traz também o MRR, que vai de 0 a 1 e sobe quando ela aparece mais perto do topo.
+
+<BarChart
+	caption="Chance de a memória certa estar entre os cinco primeiros resultados, em 40 perguntas"
+	panels={[
+		{
+			title: 'Pergunta curta',
+			bars: [
+				{ label: 'embeddinggemma', value: 93, highlight: true },
+				{ label: 'bge-m3', value: 85 },
+				{ label: 'qwen3-embedding:0.6b', value: 75 },
+				{ label: 'Busca por palavras (BM25)', value: 45 },
+				{ label: 'nomic-embed-text (antes)', value: 43 },
+			],
+		},
+		{
+			title: 'Dentro de mensagem longa',
+			bars: [
+				{ label: 'bge-m3', value: 75 },
+				{ label: 'embeddinggemma', value: 73, highlight: true },
+				{ label: 'qwen3-embedding:0.6b', value: 58 },
+				{ label: 'Busca por palavras (BM25)', value: 30 },
+				{ label: 'nomic-embed-text (antes)', value: 23 },
+			],
+		},
+	]}
+/>
 
 | Modelo | Curta: entre os 5 | Curta: MRR | Longa: entre os 5 | Longa: MRR |
 | --- | --- | --- | --- | --- |
