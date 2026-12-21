@@ -181,6 +181,8 @@ pre > code {
 }
 
 table {
+	/* Prende o aviso oculto dos links à rolagem da tabela. */
+	position: relative;
 	width: 100%;
 	margin-bottom: 1.75rem;
 	border-collapse: collapse;
