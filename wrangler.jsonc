@@ -5,6 +5,7 @@
 	"account_id": "43cb932aa21ec0529c18bae39622b29a",
 	"compatibility_date": "2026-12-16",
 	"workers_dev": false,
+	"preview_urls": false,
 	"assets": {
 		"directory": "./dist"
 	},
@@ -21,6 +22,7 @@
 		"dev": {
 			"name": "filhodoed-github-io-dev",
 			"workers_dev": false,
+			"preview_urls": false,
 			"routes": [
 				{
 					"pattern": "dev.filhodoed.redcircuit.com.br",
