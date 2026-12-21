@@ -1,9 +1,11 @@
-name: Deploy to GitHub Pages
+name: Redirect do GitHub Pages
 
+# Produção é o Worker em filhodoed.redcircuit.com.br (Workers Builds).
+# filhodoed.github.io só redireciona para lá, para links antigos não quebrarem.
 on:
-  # main é produção: só ela publica
   push:
     branches: [main]
+    paths: [.github/pages-redirect/**, .github/workflows/deploy.yml]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +13,6 @@ permissions:
   pages: write
   id-token: write
 
-# Um deploy por vez; um novo push não cancela o deploy em andamento
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -22,8 +23,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Install, build e upload do site
-        uses: withastro/action@v6
+      # 404.html faz o GitHub Pages redirecionar qualquer caminho, não só a raiz.
+      - name: Monta o site de redirect
+        run: |
+          cp .github/pages-redirect/index.html .github/pages-redirect/404.html
+      - name: Upload do artefato
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .github/pages-redirect
 
   deploy:
     needs: build
