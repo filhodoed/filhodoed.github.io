@@ -167,6 +167,10 @@ pre {
 pre > code {
 	all: unset;
 }
+/* Nome de modelo ou comando não quebra no hífen ao justificar o texto. */
+:not(pre) > code {
+	white-space: nowrap;
+}
 
 table {
 	width: 100%;
