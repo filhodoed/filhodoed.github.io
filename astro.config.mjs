@@ -2,7 +2,6 @@
 
 import { createHash } from 'node:crypto';
 import cloudflare from '@astrojs/cloudflare';
-import mdx from '@astrojs/mdx';
 import { defineConfig, fontProviders } from 'astro/config';
 import { themeScript } from './src/theme-script.mjs';
 
@@ -22,7 +21,6 @@ export default defineConfig({
 	// O CMS já reduz as imagens; o blog não tem sessão.
 	adapter: cloudflare({ imageService: 'passthrough' }),
 	session: false,
-	integrations: [mdx()],
 	// A home é a lista de artigos; /blog continua válido para links antigos.
 	redirects: { '/blog': '/', '/sitemap-0.xml': '/sitemap-index.xml' },
 	// Segunda barreira para o HTML que vem do KV: só roda script deste site.
@@ -40,10 +38,6 @@ export default defineConfig({
 				hashes: [`sha256-${createHash('sha256').update(themeScript).digest('base64')}`],
 			},
 		},
-	},
-	markdown: {
-		// Tema duplo: global.css troca as variáveis do Shiki conforme o tema ativo.
-		shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
 	},
 	fonts: [
 		{
