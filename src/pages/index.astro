@@ -62,7 +62,7 @@ const posts = (await getCollection('blog')).sort(
 		<main id="conteudo">
 			<h1>Artigos</h1>
 			<p class="lede">{SITE_DESCRIPTION}</p>
-			<ol>
+			<ol class="prose">
 				{posts.map((post) => (
 					<li>
 						<a href={`/blog/${post.id}/`}>
