@@ -1,80 +1,66 @@
 ---
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { mediaPath, type BlogPost } from '../lib/blog';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: BlogPost;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { slug, title, description, publishedOn, updatedOn, coverMediaId } = Astro.props.post;
+const cover = coverMediaId && mediaPath(slug, coverMediaId);
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={cover} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+			.meta {
+				margin-bottom: 1rem;
+				color: var(--color-subtle);
+				font-size: 0.8125rem;
+				letter-spacing: 0.02em;
 			}
-			.hero-image {
-				width: 100%;
+			.description {
+				margin-bottom: 0;
+				color: var(--color-subtle);
+				font-size: 1.125rem;
 			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+			.cover {
+				margin-top: 2.5rem;
+				border-radius: var(--radius-large);
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
+				color: var(--color-muted);
 			}
 		</style>
 	</head>
 
 	<body>
 		<Header />
-		<main>
+		<main id="conteudo">
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
+				<header>
+					<p class="meta">
+						<FormattedDate date={publishedOn} />
+						{updatedOn && (
+							<>
+								{' · atualizado em '}
+								<FormattedDate date={updatedOn} />
+							</>
+						)}
+					</p>
+					<h1>{title}</h1>
+					<p class="description">{description}</p>
+					{cover && (
+						<img class="cover" src={cover} alt="" />
+					)}
+				</header>
+				<hr />
 				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
 					<slot />
 				</div>
 			</article>

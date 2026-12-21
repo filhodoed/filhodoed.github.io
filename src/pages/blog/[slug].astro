@@ -1,0 +1,16 @@
+---
+import { env } from 'cloudflare:workers';
+import BlogPost from '../../layouts/BlogPost.astro';
+import { getPost } from '../../lib/blog';
+
+const post = await getPost(env.BLOG_KV, Astro.params.slug);
+if (!post) return Astro.rewrite('/404');
+// Um endereço só por artigo, com a barra final de sempre.
+if (!Astro.url.pathname.endsWith('/')) {
+	return Astro.redirect(`/blog/${post.slug}/${Astro.url.search}`, 301);
+}
+---
+
+<BlogPost post={post}>
+	<Fragment set:html={post.html} />
+</BlogPost>

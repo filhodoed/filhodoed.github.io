@@ -7,9 +7,10 @@ const { date } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
-	{date.toLocaleDateString('en-us', {
+	{date.toLocaleDateString('pt-BR', {
 		year: 'numeric',
 		month: 'short',
 		day: 'numeric',
+		timeZone: 'UTC', // pubDate sem hora é meia-noite UTC; no fuso local viraria o dia anterior
 	})}
 </time>
