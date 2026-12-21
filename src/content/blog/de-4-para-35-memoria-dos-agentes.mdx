@@ -1,0 +1,149 @@
+---
+title: 'De 4 para 35: o que aprendi trocando o modelo de embedding da memória dos meus agentes'
+description: 'Troquei o nomic-embed-text pelo embeddinggemma na memória semântica do meu Claude Code. A memória certa passou a chegar mais que o dobro das vezes, mas o maior ganho veio de outro lugar.'
+pubDate: '2026-12-20'
+heroImage: '../../assets/covers/de-4-para-35.png'
+---
+
+import BarChart from '../../components/BarChart.astro';
+
+Uso o Claude Code em vários projetos e montei uma memória para os agentes. As decisões, os aprendizados e as pendências das sessões viram registros. Esses registros passam por consolidação e curadoria e entram num banco vetorial local, um por projeto, com embeddings gerados pelo Ollama na própria máquina. A cada mensagem que eu mando, um hook busca nesse banco o que tem a ver com ela e entrega ao assistente antes da resposta.
+
+Na teoria, funcionava. Na prática, o registro certo existia, mas quase sempre ficava de fora. Este texto conta como medi isso, o que mudou ao trocar o modelo de embedding, por que o maior ganho não veio dele e como um ajuste para melhorar a precisão piorou a busca sem que a medição mostrasse.
+
+## O problema: o registro existia, mas não aparecia
+
+O modelo era o `nomic-embed-text`. O teste usou 40 perguntas cuja resposta estava num registro conhecido, cada uma em duas formas: curta e no meio de uma mensagem longa. Para cada uma, conferi se o registro certo voltava na busca.
+
+Com a configuração da época, a memória certa chegava ao assistente em 30% das perguntas curtas e em 23% das longas. Mesmo sem nenhum corte de distância, o `nomic-embed-text` empatava com uma busca por palavras (BM25). O banco vetorial não estava acrescentando quase nada.
+
+## Quatro modelos e uma busca por palavras
+
+Rodei as mesmas 40 perguntas contra quatro modelos locais, todos via Ollama, e contra o BM25. O gráfico mostra a chance de a memória certa estar entre os cinco primeiros resultados, ainda sem corte. A tabela traz também o MRR, que vai de 0 a 1 e sobe quando ela aparece mais perto do topo.
+
+<BarChart
+	caption="Chance de a memória certa estar entre os cinco primeiros resultados, em 40 perguntas"
+	panels={[
+		{
+			title: 'Pergunta curta',
+			bars: [
+				{ label: 'embeddinggemma', value: 93, highlight: true },
+				{ label: 'bge-m3', value: 85 },
+				{ label: 'qwen3-embedding:0.6b', value: 75 },
+				{ label: 'Busca por palavras (BM25)', value: 45 },
+				{ label: 'nomic-embed-text (antes)', value: 43 },
+			],
+		},
+		{
+			title: 'Dentro de mensagem longa',
+			bars: [
+				{ label: 'bge-m3', value: 75 },
+				{ label: 'embeddinggemma', value: 73, highlight: true },
+				{ label: 'qwen3-embedding:0.6b', value: 58 },
+				{ label: 'Busca por palavras (BM25)', value: 30 },
+				{ label: 'nomic-embed-text (antes)', value: 23 },
+			],
+		},
+	]}
+/>
+
+| Modelo | Curta: entre os 5 | Curta: MRR | Longa: entre os 5 | Longa: MRR |
+| --- | --- | --- | --- | --- |
+| `nomic-embed-text` (antes) | 43% | 0,33 | 23% | 0,20 |
+| **`embeddinggemma`** | **93%** | **0,78** | **73%** | **0,60** |
+| `bge-m3` | 85% | 0,71 | 75% | 0,50 |
+| `qwen3-embedding:0.6b` | 75% | 0,63 | 58% | 0,47 |
+| Busca por palavras (BM25) | 45% | 0,30 | 30% | 0,19 |
+
+O `embeddinggemma` foi o melhor nas perguntas curtas. Nas longas, ele e o `bge-m3` ficaram próximos, e com 40 perguntas uma diferença de poucos pontos não é conclusiva. Usar os prefixos oficiais do `nomic-embed-text` não ajudou: ficou em 30% nas curtas e 25% nas longas.
+
+## O sistema antigo contra o atual
+
+Esses números são do modelo sozinho. No uso, a busca também tem um corte de distância e um limite de resultados, que filtram o que chega ao assistente. Junto com o modelo, mudei:
+
+- prefixos próprios para documento e para consulta;
+- até 3 resultados por consulta, em vez de 5;
+- um corte de distância calibrado para a escala do modelo novo;
+- palavras em comum com a pergunta agora aproximam a memória;
+- memória já entregue não volta na mesma sessão, até a compactação do contexto;
+- mensagem acima do limite do modelo é cortada. Antes, a busca falhava.
+
+| | Antes | Agora |
+| --- | --- | --- |
+| Pergunta curta recebe a memória certa | 30% | **83%** |
+| Pergunta em mensagem longa recebe a memória certa | 23% | **53%** |
+| Memórias úteis entre as entregues, em mensagens reais | 11% | **20%** |
+| Memórias entregues por mensagem real | 3,3 | 2,3 |
+| Pergunta longa sem relação com o projeto que traz memória | 100% | 1% |
+
+A memória certa chega mais que o dobro das vezes, com menos texto sem relação. A última linha vem de quinze perguntas absurdas, como receita de pão e copa do mundo, escondidas em mensagens longas. No sistema antigo, todas traziam alguma memória.
+
+## O maior ganho não foi o modelo
+
+Perguntas escritas para o teste medem o melhor caso. A maioria das minhas mensagens reais não é assim ("pode aplicar", "merge feito"). Para ver o efeito no uso, sorteei 150 mensagens reais, de agosto a dezembro, em quatro projetos, e simulei cada uma no sistema antigo e no atual. Cada mensagem só podia receber memórias registradas antes dela.
+
+Quem julgou o que era útil foram dois modelos, Sonnet e Haiku, sem saber de qual sistema vinha cada memória. Só contou a memória que os dois marcaram, e falar do mesmo assunto não bastava.
+
+| A cada 100 mensagens | Antes | Agora |
+| --- | --- | --- |
+| Mensagens em que o hook consultava o banco | 13 | 100 |
+| Com memória útil, quando o banco é consultado | 29 | 35 |
+| **Com memória útil, no total** | **cerca de 4** | **cerca de 35** |
+
+**O alcance foi de 13 para 100.** O hook antigo só agia se a mensagem citasse o projeto ou se a sessão estivesse aberta na pasta de planejamento. Quando eu trabalhava direto no repositório, ele quase nunca consultava o banco. Agora ele reconhece o projeto pela pasta. Essa mudança não tem nada de embedding e responde por quase todo o salto.
+
+**O modelo e a configuração foram de 29 para 35, e isso não é conclusivo.** A margem de erro da diferença vai de -1 a 12 pontos. O que melhorou com segurança foi a precisão, de 11% para 20%, com margem de 5 a 12 pontos.
+
+Esses 20% servem para comparar com o sistema antigo, que repetia memórias, porque contam cada vez que uma memória serve. No uso real, cada uma só é entregue uma vez por sessão. Contando só as entregas novas, cerca de 10% são úteis. É esse o número que vou acompanhar.
+
+## O ajuste que piorou a busca
+
+A configuração atual é a terceira do mesmo dia. A primeira achava muito e entregava muita coisa inútil. Na segunda, apertei o corte para ganhar precisão. A precisão subiu, e o ajuste parecia bom.
+
+Só que a avaliação dessa versão não incluía as perguntas cuja resposta está na memória. Quando elas voltaram para o teste, o custo apareceu: o acerto nas curtas tinha caído de 88% para 71%. A terceira versão passou a considerar palavras em comum e recuperou parte da perda. Esta tabela compara as três no mesmo banco, com 69 perguntas:
+
+| | 1ª versão | 2ª versão | 3ª, em uso |
+| --- | --- | --- | --- |
+| Pergunta curta | 88% | 71% | **80%** |
+| Pergunta em mensagem longa | 68% | 49% | **51%** |
+| Precisão, só entregas novas | 6,2% | 9,5% | **9,9%** |
+| Memórias novas por mensagem real | 2,6 | 1,55 | **1,25** |
+
+Foi uma escolha, não uma vitória em tudo. A versão em uso entrega menos da metade das memórias da primeira e acha menos do que ela, sobretudo em mensagem longa. Se faltar memória no dia a dia, o caminho é afrouxar o corte.
+
+## Dá para subir mais a precisão?
+
+Pouco, sem perder a memória certa. Entregar só a memória mais próxima levaria a precisão a 12,7%, mas o acerto nas perguntas curtas cairia para 57%. Um filtro com um modelo de conversa local, o `qwen2.5:7b`, chegou a cerca de 13%, ao custo de 1,3 segundo por mensagem. Descartei os dois.
+
+Parte do limite está nas próprias mensagens: em 224 das 354 mensagens reais avaliadas, nenhuma memória candidata era útil. Outra parte está no que se registra. Entre as memórias mais próximas, as que contam um evento, como "PR mergeado", foram úteis em 2,6% dos casos. As que trazem uma regra ou um aprendizado, em 7,2%.
+
+## Quanto custa
+
+| | `nomic-embed-text` | `embeddinggemma` |
+| --- | --- | --- |
+| Modelo em disco | 274 MB | 621 MB |
+| Memória com o modelo carregado | 323 MB | 679 MB |
+| Tempo para gerar o vetor da pergunta | 7 ms | 9 ms |
+
+A consulta completa leva cerca de 0,12 segundo.
+
+## Limites desta medição
+
+- As perguntas foram escritas por quem via as memórias, então o acerto no uso real pode ser menor. Com 32 perguntas novas somadas às 40, a versão instalada acertou 76% nas curtas e 49% nas longas.
+- A configuração em uso foi escolhida entre centenas, com os mesmos dados que medem o resultado. O ganho real pode ser menor.
+- O modelo antigo foi medido antes de uma curadoria do banco, e a versão atual, depois. Os dois lados não são idênticos.
+- Os dois avaliadores concordam pouco entre si (kappa de 0,30). Diferença de 1 ou 2 pontos de precisão é ruído.
+- O "cerca de 4" é uma conta (13% de 29%), não uma contagem direta.
+- Nada aqui mede tempo economizado, nem se o assistente usou a memória que recebeu.
+
+## O que levo disso
+
+**Compare com o básico.** Sem pôr uma busca por palavras no teste, eu não teria visto que o banco vetorial empatava com ela.
+
+**Olhe o caminho inteiro, não só o componente.** O melhor modelo valeria pouco se o hook continuasse consultando o banco em 13 de cada 100 mensagens.
+
+**Meça também o que o ajuste pode estragar.** A segunda versão melhorou a métrica que eu estava olhando e piorou a que tinha ficado de fora.
+
+**Registre a regra, não só o que foi feito.** Nenhum modelo de embedding torna útil um registro que só diz que algo aconteceu.
+
+O próximo passo é medir no uso: pegar uma amostra de mensagens reais, ver se a memória entregue ajudava e se o assistente de fato a usou.
