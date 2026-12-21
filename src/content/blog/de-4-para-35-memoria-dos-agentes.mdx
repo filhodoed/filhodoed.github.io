@@ -76,11 +76,11 @@ Esses números são do modelo sozinho. No uso, a busca também tem um corte de d
 | Memórias entregues por mensagem real | 3,3 | 2,3 |
 | Pergunta longa sem relação com o projeto que traz memória | 100% | 1% |
 
-A memória certa chega mais que o dobro das vezes, com menos texto sem relação. A última linha vem de quinze perguntas absurdas, como receita de pão e copa do mundo, escondidas em mensagens longas. No sistema antigo, todas traziam alguma memória.
+A memória certa chega mais que o dobro das vezes, com menos texto sem relação. A última linha vem de quinze perguntas absurdas, como receita de pão e copa do mundo, escondidas em mensagens longas e feitas ao banco de cada projeto. No sistema antigo, as 60 consultas, em quatro bancos, trouxeram alguma memória. No atual, só 1 de 90, em seis bancos.
 
 ## O maior ganho não foi o modelo
 
-Perguntas escritas para o teste medem o melhor caso. A maioria das minhas mensagens reais não é assim ("pode aplicar", "merge feito"). Para ver o efeito no uso, sorteei 150 mensagens reais, de agosto a dezembro, em quatro projetos, e simulei cada uma no sistema antigo e no atual. Cada mensagem só podia receber memórias registradas antes dela.
+Perguntas escritas para o teste medem o melhor caso. A maioria das minhas mensagens reais não é assim ("pode aplicar", "merge feito"). Para ver o efeito no uso, reuni 354 mensagens reais, de agosto a dezembro, em quatro projetos. Sorteei 150 delas e simulei cada uma no sistema antigo e no atual. Cada mensagem só podia receber memórias registradas antes dela.
 
 Quem julgou o que era útil foram dois modelos, Sonnet e Haiku, sem saber de qual sistema vinha cada memória. Só contou a memória que os dois marcaram, e falar do mesmo assunto não bastava.
 
@@ -100,7 +100,7 @@ Esses 20% servem para comparar com o sistema antigo, que repetia memórias, porq
 
 A configuração atual é a terceira do mesmo dia. A primeira achava muito e entregava muita coisa inútil. Na segunda, apertei o corte para ganhar precisão. A precisão subiu, e o ajuste parecia bom.
 
-Só que a avaliação dessa versão não incluía as perguntas cuja resposta está na memória. Quando elas voltaram para o teste, o custo apareceu: o acerto nas curtas tinha caído de 88% para 71%. A terceira versão passou a considerar palavras em comum e recuperou parte da perda. Esta tabela compara as três no mesmo banco, com 69 perguntas:
+Só que a avaliação dessa versão não incluía as perguntas cuja resposta está na memória. Quando elas voltaram para o teste, o custo apareceu: o acerto nas curtas tinha caído de 88% para 71%. A terceira versão passou a considerar palavras em comum e recuperou parte da perda. Esta tabela compara as três no mesmo banco. São 69 perguntas: as 40 do início e 32 novas, menos três cuja resposta saiu do banco na curadoria.
 
 | | 1ª versão | 2ª versão | 3ª, em uso |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Foi uma escolha, não uma vitória em tudo. A versão em uso entrega menos da me
 
 ## Dá para subir mais a precisão?
 
-Pouco, sem perder a memória certa. Entregar só a memória mais próxima levaria a precisão a 12,7%, mas o acerto nas perguntas curtas cairia para 57%. Um filtro com um modelo de conversa local, o `qwen2.5:7b`, chegou a cerca de 13%, ao custo de 1,3 segundo por mensagem. Descartei os dois.
+Pouco, sem perder a memória certa. Testei duas ideias a partir da segunda versão, que tinha 9,5% de precisão. Entregar só a memória mais próxima levaria a precisão a 12,7%, mas o acerto nas perguntas curtas cairia para 57%. Um filtro com um modelo de conversa local, o `qwen2.5:7b`, chegou a cerca de 13%, ao custo de 1,3 segundo por mensagem. Descartei os dois.
 
 Parte do limite está nas próprias mensagens: em 224 das 354 mensagens reais avaliadas, nenhuma memória candidata era útil. Outra parte está no que se registra. Entre as memórias mais próximas, as que contam um evento, como "PR mergeado", foram úteis em 2,6% dos casos. As que trazem uma regra ou um aprendizado, em 7,2%.
 
@@ -129,8 +129,9 @@ A consulta completa leva cerca de 0,12 segundo.
 
 ## Limites desta medição
 
-- As perguntas foram escritas por quem via as memórias, então o acerto no uso real pode ser menor. Com 32 perguntas novas somadas às 40, a versão instalada acertou 76% nas curtas e 49% nas longas.
+- As perguntas foram escritas por quem via as memórias, então o acerto no uso real pode ser menor. Com as 72 perguntas, contando como erro as três que ficaram sem resposta no banco, a versão instalada acertou 76% nas curtas e 49% nas longas.
 - A configuração em uso foi escolhida entre centenas, com os mesmos dados que medem o resultado. O ganho real pode ser menor.
+- A maior parte das mensagens reais vem de um projeto só.
 - O modelo antigo foi medido antes de uma curadoria do banco, e a versão atual, depois. Os dois lados não são idênticos.
 - Os dois avaliadores concordam pouco entre si (kappa de 0,30). Diferença de 1 ou 2 pontos de precisão é ruído.
 - O "cerca de 4" é uma conta (13% de 29%), não uma contagem direta.
