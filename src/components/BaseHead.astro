@@ -2,14 +2,15 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
-import type { ImageMetadata } from 'astro';
 import { SITE_TITLE } from '../consts';
+import { themeScript } from '../theme-script.mjs';
 import { Font } from 'astro:assets';
 
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	/** Caminho da imagem de compartilhamento. */
+	image?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -20,15 +21,7 @@ const { title, description, image } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<!-- Inline no head: aplica o tema salvo antes da primeira pintura, sem piscar. -->
-<script is:inline>
-	try {
-		const theme = localStorage.getItem('theme');
-		if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-	} catch {
-		// Armazenamento bloqueado pelo navegador: segue o tema do sistema.
-	}
-</script>
+<script is:inline set:html={themeScript} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -54,7 +47,7 @@ const { title, description, image } = Astro.props;
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-{image && <meta property="og:image" content={new URL(image.src, Astro.url)} />}
+{image && <meta property="og:image" content={new URL(image, Astro.site)} />}
 
 <!-- Twitter -->
 <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

@@ -1,14 +1,28 @@
-// Worker só com arquivos estáticos. Deploy pelo Workers Builds (Git da Cloudflare):
+// Worker que monta as páginas com os artigos publicados pelo CMS (repositório resume-v2).
+// O ambiente é escolhido no build: o de dev precisa de CLOUDFLARE_ENV=dev.
+// Deploy pelo Workers Builds (Git da Cloudflare):
 // main → produção (deploy: `npx wrangler deploy`), dev → homologação (`npx wrangler deploy --env dev`).
 {
 	"name": "filhodoed-github-io",
 	"account_id": "43cb932aa21ec0529c18bae39622b29a",
+	"main": "@astrojs/cloudflare/entrypoints/server",
 	"compatibility_date": "2026-12-16",
 	"workers_dev": false,
 	"preview_urls": false,
 	"assets": {
-		"directory": "./dist"
+		"directory": "./dist",
+		"binding": "ASSETS"
 	},
+	"observability": {
+		"enabled": true
+	},
+	// Canal main do CMS.
+	"kv_namespaces": [
+		{ "binding": "BLOG_KV", "id": "cb88021ebdcb461e8fe427c4680d7990" }
+	],
+	"r2_buckets": [
+		{ "binding": "MEDIA_BUCKET", "bucket_name": "resume-v2-media-hml" }
+	],
 	"routes": [
 		{
 			"pattern": "filhodoed.redcircuit.com.br",
@@ -18,9 +32,16 @@
 	"env": {
 		// Protegido por Cloudflare Access: o app do Access precisa existir ANTES do
 		// primeiro deploy, para o hostname nunca ficar público.
-		// Ambientes nomeados não herdam routes: repetidos aqui.
+		// Ambientes nomeados não herdam routes, KV nem R2: repetidos aqui.
 		"dev": {
 			"name": "filhodoed-github-io-dev",
+			// Canal dev do CMS.
+			"kv_namespaces": [
+				{ "binding": "BLOG_KV", "id": "a76122ac844242cba92793b0891b9184" }
+			],
+			"r2_buckets": [
+				{ "binding": "MEDIA_BUCKET", "bucket_name": "resume-v2-media-hml" }
+			],
 			"workers_dev": false,
 			"preview_urls": false,
 			"routes": [
