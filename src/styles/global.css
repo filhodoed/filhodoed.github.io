@@ -132,6 +132,19 @@ img {
 	border-radius: var(--radius-small);
 }
 
+/*
+  Capa: mesmo recorte na lista e no artigo aberto, qualquer que seja a imagem enviada.
+  O CMS repete este corte na prévia e na ajuda (resume-v2, blog-post-fields.tsx): mude os dois.
+*/
+.cover {
+	display: block;
+	width: 100%;
+	aspect-ratio: 2 / 1;
+	object-fit: cover;
+	/* Acima do centro: em foto de pessoa, o rosto continua à mostra. */
+	object-position: center 25%;
+}
+
 hr {
 	border: none;
 	border-top: 1px solid var(--color-line);

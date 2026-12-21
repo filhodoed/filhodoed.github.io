@@ -62,9 +62,7 @@ const posts = await listPosts(env.BLOG_KV);
 			a:hover {
 				border-color: var(--color-accent);
 			}
-			img {
-				display: block;
-				width: 100%;
+			.cover {
 				border-radius: 0;
 			}
 			.text {
@@ -89,6 +87,14 @@ const posts = await listPosts(env.BLOG_KV);
 			p {
 				margin: 0;
 			}
+			/* Na lista, só duas linhas; o texto inteiro está no artigo. */
+			.text p {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+				line-clamp: 2;
+			}
 		</style>
 	</head>
 	<body>
@@ -103,6 +109,7 @@ const posts = await listPosts(env.BLOG_KV);
 						<a href={`/blog/${post.slug}/`}>
 							{post.coverMediaId && (
 								<img
+									class="cover"
 									src={mediaPath(post.slug, post.coverMediaId)}
 									alt=""
 									loading={position === 0 ? 'eager' : 'lazy'}
