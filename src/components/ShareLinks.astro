@@ -1,0 +1,104 @@
+---
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+// URL pública, não a do ambiente de dev, para o link compartilhado funcionar fora do Access.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const text = encodeURIComponent(`${title} ${url}`);
+---
+
+<section class="share" aria-labelledby="share-title">
+	<h2 id="share-title">Compartilhar</h2>
+	<div class="actions" data-title={title} data-url={url}>
+		<button type="button" data-share-native hidden>Compartilhar…</button>
+		<a href={`https://wa.me/?text=${text}`} target="_blank" rel="noopener">
+			WhatsApp<span class="sr-only"> (abre em nova aba)</span>
+		</a>
+		<a
+			href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+			target="_blank"
+			rel="noopener"
+		>
+			LinkedIn<span class="sr-only"> (abre em nova aba)</span>
+		</a>
+		<button type="button" data-share-copy>Copiar link</button>
+		<span class="status" role="status"></span>
+	</div>
+</section>
+
+<script>
+	for (const box of document.querySelectorAll<HTMLElement>('.share .actions')) {
+		const { title = '', url = '' } = box.dataset;
+		const status = box.querySelector('.status')!;
+		const native = box.querySelector<HTMLButtonElement>('[data-share-native]')!;
+
+		// Celular: a folha nativa já lista WhatsApp, Telegram e o resto.
+		if (navigator.share) {
+			native.hidden = false;
+			native.addEventListener('click', () => {
+				navigator.share({ title, url }).catch(() => {
+					// Usuário fechou a folha: nada a fazer.
+				});
+			});
+		}
+
+		box.querySelector('[data-share-copy]')!.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(url);
+				status.textContent = 'Link copiado.';
+			} catch {
+				status.textContent = 'Não deu para copiar. Copie o endereço da barra do navegador.';
+			}
+		});
+	}
+</script>
+
+<style>
+	.share {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-line);
+	}
+	h2 {
+		margin: 0 0 0.75rem;
+		color: var(--color-subtle);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.02em;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	a,
+	button {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0 1rem;
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-small);
+		background: var(--color-surface);
+		color: var(--color-ink);
+		font: inherit;
+		font-size: 0.875rem;
+		text-decoration: none;
+		cursor: pointer;
+		transition: border-color var(--dur-hover);
+	}
+	button[hidden] {
+		display: none;
+	}
+	a:hover,
+	button:hover {
+		border-color: var(--color-accent);
+	}
+	.status {
+		color: var(--color-subtle);
+		font-size: 0.8125rem;
+	}
+</style>
