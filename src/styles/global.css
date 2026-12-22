@@ -35,6 +35,11 @@
 	background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
 }
 
+/* Reserva o espaço da barra de rolagem: sem isso, página longa estreita a viewport e o layout centralizado pula. */
+html {
+	scrollbar-gutter: stable;
+}
+
 *,
 *::before,
 *::after {
