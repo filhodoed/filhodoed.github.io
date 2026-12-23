@@ -7,7 +7,12 @@ const today = new Date();
 <footer>
 	<div>
 		<span>&copy; {today.getFullYear()} {SITE_TITLE}</span>
-		<a href="/rss.xml">RSS</a>
+		<nav aria-label="Rodapé">
+			<a href="https://atlasdacamara.redcircuit.com.br" target="_blank" rel="noopener">
+				Atlas da Câmara<span class="sr-only"> (abre em nova aba)</span>
+			</a>
+			<a href="/rss.xml">RSS</a>
+		</nav>
 	</div>
 </footer>
 <style>
@@ -24,6 +29,10 @@ const today = new Date();
 		max-width: var(--measure);
 		margin: 0 auto;
 		padding: 2rem 1.25rem 3rem;
+	}
+	nav {
+		display: flex;
+		gap: 1rem;
 	}
 	a {
 		display: inline-flex;
