@@ -11,7 +11,7 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.11",
