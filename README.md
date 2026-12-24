@@ -1,61 +1,49 @@
-# Astro Starter Kit: Blog
+# filhodoed.github.io
 
-```sh
-npm create astro@latest -- --template blog
-```
+Blog pessoal em Astro, servido por um Worker da Cloudflare em [filhodoed.redcircuit.com.br](https://filhodoed.redcircuit.com.br). Os artigos são escritos no CMS do repositório `resume-v2`. O site os lê do KV e as imagens do R2 a cada visita, sem build por artigo.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Como funciona
 
-Features:
+- `output: 'server'` com `@astrojs/cloudflare`: cada página é montada no Worker a partir do KV (`BLOG_KV`). As imagens vêm do R2 (`MEDIA_BUCKET`), pela rota `src/pages/media/[slug]/[mediaId].ts`.
+- `src/lib/blog.ts` valida o que vem do KV contra o contrato do CMS (`packages/domain/src/blog/schema.ts`, no `resume-v2`).
+- Falha no KV, no R2 ou conteúdo inválido vira a página 503 (`src/middleware.ts`). O detalhe fica só no log.
+- A CSP só permite os scripts do próprio site (`astro.config.mjs`).
+- `filhodoed.github.io` (GitHub Pages) só redireciona para o domínio novo: `.github/pages-redirect/` e o workflow `deploy.yml`.
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
+## Ambientes
 
-## 🚀 Project Structure
+| Ambiente | Worker | Endereço |
+| --- | --- | --- |
+| dev | `filhodoed-github-io-dev` | `dev.filhodoed.redcircuit.com.br`, atrás do Cloudflare Access |
+| main | `filhodoed-github-io` | `filhodoed.redcircuit.com.br` |
 
-Inside of your Astro project, you'll see the following folders and files:
+O Workers Builds publica a cada push na branch. O ambiente é escolhido no build pela variável `CLOUDFLARE_ENV` (vazia em `main`, `dev` nas outras). `scripts/check-deploy-target.mjs` confere se o Worker e o KV gerados são os do ambiente pedido.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm install` | Instala as dependências |
+| `npm run dev` | Servidor local em `localhost:4321` |
+| `npm test` | Testes (`node --test`) |
+| `npm run build` | Build e conferência do destino |
+| `npm run preview` | Prévia do build |
+
+O CI (`ci.yml`) roda os testes e o build dos dois ambientes nos PRs para `dev` e `main`.
+
+## Estrutura
 
 ```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+src/
+├── components/   # cabeçalho, rodapé, compartilhar
+├── layouts/      # página de artigo
+├── lib/blog.ts   # leitura e validação dos artigos do KV
+├── middleware.ts # erro vira 503
+└── pages/        # home, artigo, mídia, RSS, sitemap, 404 e 503
+scripts/check-deploy-target.mjs
+.github/pages-redirect/   # redirect do GitHub Pages
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Crédito
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Os artigos são escritos no CMS (repositório `resume-v2`) e lidos do KV por `src/lib/blog.ts`.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+Tema baseado no [Bear Blog](https://github.com/HermanMartinus/bearblog/).
