@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+  push:
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -11,8 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
           cache: npm
@@ -23,3 +25,22 @@ jobs:
       - run: npm run build
         env:
           CLOUDFLARE_ENV: dev
+
+  portao:
+    name: CI (portão)
+    needs: [build]
+    # always(): sem isso, um job falho faria o portão ser pulado, e pulado conta como sucesso.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir os jobs
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          for r in $RESULTADOS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "Algum job terminou como $r."; exit 1 ;;
+            esac
+          done
