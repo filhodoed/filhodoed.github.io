@@ -29,7 +29,7 @@ O Workers Builds publica a cada push na branch. O ambiente é escolhido no build
 | `npm run build` | Build e conferência do destino |
 | `npm run preview` | Prévia do build |
 
-O CI (`ci.yml`) roda os testes e o build dos dois ambientes nos PRs para `dev` e `main`.
+O CI (`ci.yml`) roda os testes e o build dos dois ambientes nos PRs para `dev` e `main`. O `security.yml` roda Semgrep e Gitleaks nos PRs e nos pushes para essas branches.
 
 ## Estrutura
 
