@@ -4,8 +4,9 @@ name: Segurança (SAST + secrets)
 
 on:
   pull_request:
+  # Sem dev: ela só recebe código por PR, que já roda estes checks.
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch: {}
 
 # O Gitleaks lista os commits do PR e comenta os achados: sem pull-requests dá 403.
