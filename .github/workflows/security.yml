@@ -25,9 +25,8 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
       - name: Rodar Semgrep
-        run: semgrep ci
-        env:
-          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+        # Sem --no-suppress-errors, um erro do Semgrep deixa o check verde sem varrer nada.
+        run: semgrep ci --config p/default --metrics=off --no-suppress-errors
 
   gitleaks:
     name: Gitleaks (secrets)
